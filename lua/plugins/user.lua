@@ -1,83 +1,89 @@
--- You can also add or configure plugins by creating files in this `plugins/` folder
--- Here are some examples:
+-- Configuration personnalisée AstroNvim (format v4+)
+-- Emplacement : lua/plugins/user.lua
 
 ---@type LazySpec
 return {
 
-  -- == Examples of Adding Plugins ==
+  -- == 1. Ajout de nouveaux plugins ==
 
-  "andweeb/presence.nvim",
+  -- Présence Discord
+  { "andweeb/presence.nvim", event = "VeryLazy" },
+
+  -- Affichage de la signature des fonctions LSP pendant la saisie
   {
     "ray-x/lsp_signature.nvim",
     event = "BufRead",
     config = function() require("lsp_signature").setup() end,
   },
 
-  -- == Examples of Overriding Plugins ==
+  -- == 2. Personnalisation de l'accueil (Alpha) ==
 
-  -- customize alpha options
   {
     "goolord/alpha-nvim",
     opts = function(_, opts)
-      -- customize the dashboard header
-      opts.section.header.val = {
+      -- Import propre du thème dashboard
+      local dashboard = require "alpha.themes.dashboard"
+
+      -- En-tête personnalisé (bannière ASCII)
+      dashboard.section.header.val = {
         " █████  ███████ ████████ ██████   ██████",
-        "██   ██ ██         ██    ██   ██ ██    ██",
+        "██   ██ ██          ██    ██   ██ ██    ██",
         "███████ ███████    ██    ██████  ██    ██",
         "██   ██      ██    ██    ██   ██ ██    ██",
         "██   ██ ███████    ██    ██   ██  ██████",
         " ",
-        "    ███    ██ ██    ██ ██ ███    ███",
-        "    ████   ██ ██    ██ ██ ████  ████",
-        "    ██ ██  ██ ██    ██ ██ ██ ████ ██",
-        "    ██  ██ ██  ██  ██  ██ ██  ██  ██",
-        "    ██   ████   ████   ██ ██      ██",
+        "    ███    ██ ██    ██ ██ ███    ███",
+        "    ████   ██ ██    ██ ██ ████  ████",
+        "    ██ ██  ██ ██    ██ ██ ██ ████ ██",
+        "    ██  ██ ██ ██    ██ ██ ██  ██  ██",
+        "    ██   ████  ██████  ██ ██      ██",
       }
-      return opts
+
+      -- Retourne la table d'options du thème
+      return dashboard.opts
     end,
   },
 
-  -- You can disable default plugins as follows:
+  -- == 3. Désactiver un plugin par défaut ==
+  -- Sur AstroNvim v4, better-escape est désormais sous ce nom :
   { "max397574/better-escape.nvim", enabled = false },
 
-  -- You can also easily customize additional setup of plugins that is outside of the plugin's setup call
+  -- == 4. Personnalisation de LuaSnip (format AstroNvim v4) ==
   {
     "L3MON4D3/LuaSnip",
     config = function(plugin, opts)
-      require "astronvim.plugins.configs.luasnip"(plugin, opts) -- include the default astronvim config that calls the setup call
-      -- add more custom luasnip configuration such as filetype extend or custom snippets
+      -- Charge la configuration par défaut fournie par lazy.nvim/astronvim
+      require("luasnip").setup(opts)
+
+      -- Ajoute le support des snippets JavaScript dans les fichiers React (.jsx)
       local luasnip = require "luasnip"
       luasnip.filetype_extend("javascript", { "javascriptreact" })
     end,
   },
 
+  -- == 5. Règles personnalisées pour nvim-autopairs ==
   {
     "windwp/nvim-autopairs",
     config = function(plugin, opts)
-      require "astronvim.plugins.configs.nvim-autopairs"(plugin, opts) -- include the default astronvim config that calls the setup call
-      -- add more custom autopairs configuration such as custom rules
+      -- Initialise avec les options par défaut
       local npairs = require "nvim-autopairs"
+      npairs.setup(opts)
+
       local Rule = require "nvim-autopairs.rule"
       local cond = require "nvim-autopairs.conds"
-      npairs.add_rules(
-        {
-          Rule("$", "$", { "tex", "latex" })
-            -- don't add a pair if the next character is %
-            :with_pair(cond.not_after_regex "%%")
-            -- don't add a pair if  the previous character is xxx
-            :with_pair(
-              cond.not_before_regex("xxx", 3)
-            )
-            -- don't move right when repeat character
-            :with_move(cond.none())
-            -- don't delete if the next character is xx
-            :with_del(cond.not_after_regex "xx")
-            -- disable adding a newline when you press <cr>
-            :with_cr(cond.none()),
-        },
-        -- disable for .vim files, but it work for another filetypes
-        Rule("a", "a", "-vim")
-      )
+
+      -- Ajout des règles personnalisées
+      npairs.add_rules {
+        -- Règle pour les dollars en LaTeX
+        Rule("$", "$", { "tex", "latex" })
+          :with_pair(cond.not_after_regex "%%")
+          :with_pair(cond.not_before_regex("xxx", 3))
+          :with_move(cond.none())
+          :with_del(cond.not_after_regex "xx")
+          :with_cr(cond.none()),
+
+        -- Exclusion sur les fichiers Vimscript
+      }
     end,
   },
 }

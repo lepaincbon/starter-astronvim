@@ -10,5 +10,4 @@ return {
   -- import/override with your plugins folder
   { import = "astrocommunity.pack.cpp" },
   { import = "astrocommunity.pack.python" },
-  { import = "astrocommunity.lsp.none-ls" },
 }

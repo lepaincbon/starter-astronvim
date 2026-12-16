@@ -6,6 +6,7 @@
 vim.filetype.add {
   extension = {
     foo = "fooscript",
+    v = "coq",
   },
   filename = {
     ["Foofile"] = "fooscript",
@@ -29,7 +30,7 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 -- This will run last in the setup process, so it's ideal for custom configurations
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = "c", -- Apply to C files
+  pattern = "c",                               -- Apply to C files
   callback = function()
     vim.opt_local.makeprg = "gcc % -o %:r -lm" -- Set makeprg to gcc for C files
   end,
